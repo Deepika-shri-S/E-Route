@@ -1,0 +1,204 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Route | Manage Orders</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/orders.css') }}">
+</head>
+
+<body>
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">E</div>
+            <h2>E-ROUTE</h2>
+        </div>
+
+        <p class="sidebar-heading">MAIN MENU</p>
+
+        <nav>
+            <a href="{{ url_for('admin_dashboard') }}"><span>▦</span> Dashboard</a>
+            <a href="{{ url_for('admin_orders') }}" class="active"><span>▤</span> Manage Orders</a>
+            <a href="{{ url_for('admin_monitor') }}"><span>◉</span> Monitor Deliveries</a>
+            <a href="{{ url_for('admin_reports') }}"><span>▥</span> Reports</a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="logout">↪ Logout</a>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Manage Orders</h1>
+                <p>View customer orders and assign deliveries to agents.</p>
+            </div>
+
+            <div class="profile">
+                <div class="profile-avatar">A</div>
+                <span>{{ admin_name }}</span>
+            </div>
+        </header>
+
+        <!-- SUMMARY CARDS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <p>Total Orders</p>
+                <h2>{{ orders|length }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Pending Orders</p>
+                <h2>{{ orders|selectattr('order_status', 'equalto', 'Pending')|list|length }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Assigned Orders</p>
+                <h2>{{ orders|selectattr('agent_id')|list|length }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Available Agents</p>
+                <h2>{{ agents|length }}</h2>
+            </div>
+
+        </section>
+
+        <!-- ASSIGN ORDERS -->
+        <section class="content-card">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Assign Orders to Agents</h2>
+                    <p>Select a pending order and assign it to a delivery agent.</p>
+                </div>
+            </div>
+
+            <form id="assignOrderForm">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="order_id">Select Order</label>
+
+                        <select id="order_id" required>
+                            <option value="">Choose a pending order</option>
+
+                            {% for order in orders %}
+                                {% if order.order_status == "Pending" and not order.agent_id %}
+                                    <option value="{{ order.order_id }}">
+                                        Order #{{ order.order_id }} - {{ order.customer_name }}
+                                    </option>
+                                {% endif %}
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="agent_id">Select Delivery Agent</label>
+
+                        <select id="agent_id" required>
+                            <option value="">Choose an agent</option>
+
+                            {% for agent in agents %}
+                                <option value="{{ agent.agent_id }}">
+                                    {{ agent.full_name }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="btn-primary">Assign Order</button>
+
+                <p id="assignMessage" class="message" aria-live="polite"></p>
+
+            </form>
+
+        </section>
+
+        <!-- ALL ORDERS -->
+        <section class="content-card">
+
+            <div class="section-heading">
+                <div>
+                    <h2>All Orders</h2>
+                    <p>Complete list of registered orders and their assignments.</p>
+                </div>
+
+                <input type="text" id="searchOrders" placeholder="Search orders...">
+            </div>
+
+            <div class="table-wrapper">
+
+                <table id="ordersTable">
+
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Phone</th>
+                            <th>Delivery Address</th>
+                            <th>Amount</th>
+                            <th>Agent</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for order in orders %}
+                        <tr>
+                            <td>#{{ order.order_id }}</td>
+                            <td>{{ order.customer_name }}</td>
+                            <td>{{ order.customer_phone or 'N/A' }}</td>
+                            <td>{{ order.delivery_address }}</td>
+                            <td>₹{{ "%.2f"|format(order.order_amount or 0) }}</td>
+                            <td>{{ order.agent_name or 'Not Assigned' }}</td>
+
+                            <td>
+                                <span class="status
+                                    {% if order.order_status == 'Pending' %}pending
+                                    {% elif order.order_status == 'In Progress' %}in-progress
+                                    {% elif order.order_status == 'Delivered' %}delivered
+                                    {% else %}cancelled{% endif %}">
+                                    {{ order.order_status }}
+                                </span>
+                            </td>
+                        </tr>
+
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="empty-state">
+                                No orders have been added yet.
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <footer>
+            © 2026 E-Route | E-Commerce Delivery Route Optimization System
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/orders.js') }}"></script>
+
+</body>
+</html>

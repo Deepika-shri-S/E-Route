@@ -1,0 +1,362 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>E-Route | Delivery History</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #0b1120;
+            color: #e5e7eb;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #111c32;
+            padding: 30px 20px;
+        }
+
+        .logo {
+            font-size: 30px;
+            font-weight: bold;
+            color: #0ea5e9;
+            margin-bottom: 10px;
+        }
+
+        .sidebar-subtitle {
+            color: #cbd5e1;
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 25px;
+        }
+
+        .sidebar nav {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .sidebar nav a {
+            display: block;
+            width: 100%;
+            padding: 15px 20px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #cbd5e1;
+            font-size: 16px;
+            font-weight: 600;
+            transition: 0.3s ease;
+        }
+
+        .sidebar nav a:hover {
+            background: rgba(14, 165, 233, 0.15);
+            color: #38bdf8;
+        }
+
+        .sidebar nav a.active {
+            background: #087bea;
+            color: #ffffff;
+        }
+
+        /* MAIN CONTENT */
+
+        .main-content {
+            margin-left: 250px;
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+
+        .topbar h1 {
+            font-size: 28px;
+            color: #ffffff;
+        }
+
+        .topbar p {
+            color: #94a3b8;
+            margin-top: 8px;
+        }
+
+        .profile {
+            color: #cbd5e1;
+            background: #111c32;
+            border: 1px solid #263750;
+            padding: 12px 18px;
+            border-radius: 10px;
+        }
+
+        /* CONTENT SECTION */
+
+        .content-section {
+            background: #111c32;
+            border: 1px solid #263750;
+            border-radius: 12px;
+            padding: 25px;
+        }
+
+        .content-section h2 {
+            color: #ffffff;
+            font-size: 22px;
+            margin-bottom: 22px;
+        }
+
+        /* TABLE */
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th {
+            color: #60a5fa;
+            text-align: left;
+            padding: 16px 12px;
+            border-bottom: 1px solid #334155;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 16px 12px;
+            border-bottom: 1px solid #263750;
+            color: #cbd5e1;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* STATUS */
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .delivered {
+            background: #14532d;
+            color: #86efac;
+        }
+
+        .cancelled {
+            background: #7f1d1d;
+            color: #fca5a5;
+        }
+
+        /* EMPTY STATE */
+
+        .empty-state {
+            text-align: center;
+            padding: 45px 20px;
+            color: #94a3b8;
+        }
+
+        .empty-state h3 {
+            color: #e5e7eb;
+            margin-bottom: 12px;
+            font-size: 20px;
+        }
+
+        .empty-state p {
+            font-size: 15px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 800px) {
+            .sidebar {
+                width: 190px;
+            }
+
+            .main-content {
+                margin-left: 190px;
+                padding: 20px;
+            }
+
+            .sidebar nav a {
+                padding: 12px;
+                font-size: 14px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">E-Route</div>
+
+        <div class="sidebar-subtitle">
+            Delivery Management
+        </div>
+
+        <nav>
+
+            <a href="{{ url_for('agent_dashboard') }}">
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('agent_deliveries') }}">
+                My Deliveries
+            </a>
+
+            <a href="{{ url_for('agent_optimize_route') }}">
+                Optimize Route
+            </a>
+
+            <a href="{{ url_for('agent_history') }}"
+               class="active">
+                Delivery History
+            </a>
+
+            <a href="{{ url_for('logout') }}">
+                Logout
+            </a>
+
+        </nav>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1>Delivery History</h1>
+
+                <p>
+                    View your previously completed and cancelled orders.
+                </p>
+            </div>
+
+            <div class="profile">
+                Welcome, {{ agent_name }}
+            </div>
+
+        </header>
+
+        <!-- PREVIOUS DELIVERIES -->
+
+        <section class="content-section">
+
+            <h2>Previous Deliveries</h2>
+
+            {% if history %}
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Delivery Address</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for order in history %}
+
+                        <tr>
+
+                            <td>#{{ order['order_id'] }}</td>
+
+                            <td>{{ order['customer_name'] }}</td>
+
+                            <td>{{ order['delivery_address'] }}</td>
+
+                            <td>
+
+                                {% if order['order_status'] == 'Delivered' %}
+
+                                    <span class="status delivered">
+                                        Delivered
+                                    </span>
+
+                                {% elif order['order_status'] == 'Cancelled' %}
+
+                                    <span class="status cancelled">
+                                        Cancelled
+                                    </span>
+
+                                {% else %}
+
+                                    {{ order['order_status'] }}
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="empty-state">
+
+                <h3>No Delivery History</h3>
+
+                <p>
+                    Your completed and cancelled deliveries will appear here.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</body>
+</html>

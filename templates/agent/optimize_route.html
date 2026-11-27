@@ -1,0 +1,646 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>E-Route | Optimize Route</title>
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #0b1120;
+            color: #e5e7eb;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #111c32;
+            padding: 30px 20px;
+        }
+
+        .logo {
+            font-size: 30px;
+            font-weight: bold;
+            color: #0ea5e9;
+            margin-bottom: 10px;
+        }
+
+        .sidebar-subtitle {
+            color: #cbd5e1;
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 25px;
+        }
+
+        .sidebar nav {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .sidebar nav a {
+            display: block;
+            width: 100%;
+            padding: 15px 20px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #cbd5e1;
+            font-size: 16px;
+            font-weight: 600;
+            transition: 0.3s ease;
+        }
+
+        .sidebar nav a:hover {
+            background: rgba(14, 165, 233, 0.15);
+            color: #38bdf8;
+        }
+
+        .sidebar nav a.active {
+            background: #087bea;
+            color: #ffffff;
+        }
+
+        /* MAIN CONTENT */
+
+        .main-content {
+            margin-left: 250px;
+            padding: 35px;
+        }
+
+        .route-container {
+            width: 100%;
+        }
+
+        /* ROUTE CARDS */
+
+        .route-card {
+            background: #111c32;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 1px solid #263750;
+        }
+
+        .route-card h2 {
+            color: #ffffff;
+            margin-bottom: 12px;
+            font-size: 22px;
+        }
+
+        .route-card > p {
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+
+        /* OPTIMIZE BUTTON */
+
+        .optimize-btn {
+            background: #087bea;
+            color: white;
+            border: none;
+            padding: 13px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            margin-top: 20px;
+            transition: 0.3s ease;
+        }
+
+        .optimize-btn:hover {
+            background: #0563c9;
+        }
+
+        .optimize-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #statusMessage {
+            margin-top: 15px;
+            color: #94a3b8;
+        }
+
+        .error-message {
+            color: #ff7777 !important;
+        }
+
+        .success-message {
+            color: #55d69e !important;
+        }
+
+        /* ROUTE RESULTS */
+
+        #routeResults {
+            display: none;
+            margin-top: 25px;
+        }
+
+        .summary {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: #111c32;
+            border: 1px solid #263750;
+            padding: 22px;
+            border-radius: 12px;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .summary-card h3 {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .summary-card p {
+            color: #38bdf8;
+            font-size: 26px;
+            font-weight: bold;
+            margin-top: 12px;
+        }
+
+        /* MAP */
+
+        #routeMap {
+            height: 420px;
+            width: 100%;
+            border-radius: 12px;
+            margin: 20px 0;
+            z-index: 1;
+        }
+
+        .map-note {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        /* DELIVERY STOPS */
+
+        .route-stop {
+            background: #172b49;
+            padding: 18px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            border-left: 4px solid #087bea;
+            color: white;
+        }
+
+        .route-stop h3 {
+            margin-bottom: 8px;
+            color: #38bdf8;
+        }
+
+        .route-stop p {
+            color: #cbd5e1;
+            margin-top: 5px;
+            line-height: 1.5;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 800px) {
+
+            .sidebar {
+                width: 190px;
+            }
+
+            .main-content {
+                margin-left: 190px;
+                padding: 20px;
+            }
+
+            .sidebar nav a {
+                padding: 12px;
+                font-size: 14px;
+            }
+
+            .summary {
+                flex-direction: column;
+            }
+
+            #routeMap {
+                height: 350px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">E-Route</div>
+
+        <div class="sidebar-subtitle">
+            Delivery Management
+        </div>
+
+        <nav>
+
+            <a href="{{ url_for('agent_dashboard') }}">
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('agent_deliveries') }}">
+                My Deliveries
+            </a>
+
+            <a href="{{ url_for('agent_optimize_route') }}"
+               class="active">
+                Optimize Route
+            </a>
+
+            <a href="{{ url_for('agent_history') }}">
+                Delivery History
+            </a>
+
+            <a href="{{ url_for('logout') }}">
+                Logout
+            </a>
+
+        </nav>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <div class="route-container">
+
+            <!-- ROUTE OPTIMIZATION -->
+
+            <div class="route-card">
+
+                <h2>Route Optimization</h2>
+
+                <p>
+                    Find the best delivery sequence using the E-Route
+                    route optimization algorithm.
+                </p>
+
+                <button class="optimize-btn" id="optimizeButton">
+                    Optimize My Route
+                </button>
+
+                <p id="statusMessage"></p>
+
+            </div>
+
+            <!-- ROUTE RESULTS -->
+
+            <div id="routeResults">
+
+                <div class="summary">
+
+                    <div class="summary-card">
+
+                        <h3>Estimated Total Travel Time</h3>
+
+                        <p id="totalTime">0 minutes</p>
+
+                    </div>
+
+                    <div class="summary-card">
+
+                        <h3>Delivery Stops</h3>
+
+                        <p id="totalStops">0</p>
+
+                    </div>
+
+                </div>
+
+                <!-- MAP -->
+
+                <div class="route-card">
+
+                    <h2>Optimized Route Map</h2>
+
+                    <p class="map-note">
+                        The map shows the optimized stop sequence.
+                        Map data requires an internet connection.
+                    </p>
+
+                    <div id="routeMap"></div>
+
+                </div>
+
+                <!-- DELIVERY SEQUENCE -->
+
+                <div class="route-card">
+
+                    <h2>Delivery Sequence</h2>
+
+                    <div id="routeList"></div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- LEAFLET -->
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+
+        const optimizeButton =
+            document.getElementById("optimizeButton");
+
+        const statusMessage =
+            document.getElementById("statusMessage");
+
+        const routeResults =
+            document.getElementById("routeResults");
+
+        const routeList =
+            document.getElementById("routeList");
+
+        let routeMap = null;
+        let routeLayer = null;
+
+        /* DISPLAY ROUTE MAP */
+
+        function displayRouteMap(route) {
+
+            const validStops = route.filter(stop =>
+                Number.isFinite(Number(stop.latitude)) &&
+                Number.isFinite(Number(stop.longitude))
+            );
+
+            if (validStops.length === 0) {
+                throw new Error(
+                    "No valid coordinates available for the map."
+                );
+            }
+
+            if (!routeMap) {
+
+                routeMap = L.map("routeMap");
+
+                L.tileLayer(
+                    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+                    {
+                        attribution: "&copy; OpenStreetMap contributors",
+                        maxZoom: 19
+                    }
+                ).addTo(routeMap);
+
+            }
+
+            if (routeLayer) {
+                routeMap.removeLayer(routeLayer);
+            }
+
+            const group = L.featureGroup();
+            const coordinates = [];
+
+            validStops.forEach((stop, index) => {
+
+                const latitude = Number(stop.latitude);
+                const longitude = Number(stop.longitude);
+
+                const position = [latitude, longitude];
+
+                coordinates.push(position);
+
+                const marker = L.marker(position);
+
+                const popupContent =
+                    document.createElement("div");
+
+                const heading =
+                    document.createElement("strong");
+
+                heading.textContent =
+                    stop.location_type === "Warehouse"
+                        ? "Warehouse"
+                        : "Stop " + index;
+
+                const name =
+                    document.createElement("p");
+
+                name.textContent =
+                    stop.location_name || "Location";
+
+                const address =
+                    document.createElement("p");
+
+                address.textContent =
+                    stop.address || "";
+
+                popupContent.appendChild(heading);
+                popupContent.appendChild(name);
+                popupContent.appendChild(address);
+
+                marker.bindPopup(popupContent);
+                marker.addTo(group);
+
+            });
+
+            if (coordinates.length > 1) {
+
+                L.polyline(coordinates, {
+                    color: "#087bea",
+                    weight: 5,
+                    opacity: 0.85
+                }).addTo(group);
+
+            }
+
+            group.addTo(routeMap);
+            routeLayer = group;
+
+            routeMap.fitBounds(
+                group.getBounds().pad(0.15)
+            );
+
+            setTimeout(() => {
+                routeMap.invalidateSize();
+            }, 100);
+
+        }
+
+        /* DISPLAY DELIVERY SEQUENCE */
+
+        function displayRouteList(route) {
+
+            routeList.replaceChildren();
+
+            route.forEach((stop, index) => {
+
+                const card =
+                    document.createElement("div");
+
+                card.className = "route-stop";
+
+                const heading =
+                    document.createElement("h3");
+
+                if (stop.location_type === "Warehouse") {
+
+                    heading.textContent =
+                        index === 0
+                            ? "Start: Warehouse"
+                            : "Return: Warehouse";
+
+                } else {
+
+                    heading.textContent = "Stop " + index;
+
+                }
+
+                const name =
+                    document.createElement("p");
+
+                name.textContent =
+                    stop.location_name || "Location";
+
+                const address =
+                    document.createElement("p");
+
+                address.textContent =
+                    stop.address || "";
+
+                card.appendChild(heading);
+                card.appendChild(name);
+                card.appendChild(address);
+
+                if (stop.order_ids &&
+                    stop.order_ids.length > 0) {
+
+                    const orders =
+                        document.createElement("p");
+
+                    orders.textContent =
+                        "Order ID(s): " +
+                        stop.order_ids.join(", ");
+
+                    card.appendChild(orders);
+
+                }
+
+                routeList.appendChild(card);
+
+            });
+
+        }
+
+        /* OPTIMIZE ROUTE API */
+
+        optimizeButton.addEventListener("click", async () => {
+
+            optimizeButton.disabled = true;
+
+            optimizeButton.textContent = "Optimizing...";
+
+            statusMessage.textContent =
+                "Calculating your best route...";
+
+            statusMessage.className = "";
+
+            try {
+
+                const response = await fetch(
+                    "/api/agent/optimize-route",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({})
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+
+                    throw new Error(
+                        data.message ||
+                        "Route optimization failed."
+                    );
+
+                }
+
+                if (!data.route || data.route.length === 0) {
+
+                    throw new Error(
+                        "No route information was returned."
+                    );
+
+                }
+
+                document.getElementById("totalTime").textContent =
+                    data.total_time + " minutes";
+
+                document.getElementById("totalStops").textContent =
+                    data.total_stops;
+
+                displayRouteList(data.route);
+
+                routeResults.style.display = "block";
+
+                displayRouteMap(data.route);
+
+                statusMessage.textContent =
+                    "Route optimized successfully!";
+
+                statusMessage.className =
+                    "success-message";
+
+            } catch (error) {
+
+                statusMessage.textContent = error.message;
+
+                statusMessage.className =
+                    "error-message";
+
+            } finally {
+
+                optimizeButton.disabled = false;
+
+                optimizeButton.textContent =
+                    "Optimize My Route";
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>

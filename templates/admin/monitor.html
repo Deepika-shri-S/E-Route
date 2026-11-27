@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Route | Monitor Deliveries</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <style>
+        .monitor-container {
+            padding: 30px;
+        }
+
+        .monitor-container h1 {
+            color: #172554;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            padding: 22px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        td {
+            color: #475569;
+        }
+
+        .status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .in-progress {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .delivered {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .cancelled {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        .refresh-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .refresh-indicator {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .refresh-button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .refresh-button:hover {
+            background: #1d4ed8;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <h2>E-ROUTE</h2>
+        <p class="sidebar-subtitle">Admin Panel</p>
+
+        <nav>
+            <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('admin_orders') }}">Manage Orders</a>
+            <a href="{{ url_for('admin_monitor') }}" class="active">Monitor Deliveries</a>
+            <a href="{{ url_for('admin_reports') }}">Reports</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="monitor-container">
+
+            <h1>Monitor Deliveries</h1>
+
+            <p class="subtitle">
+                View all assigned deliveries and their current statuses.
+            </p>
+
+            <div class="refresh-info">
+                <span class="refresh-indicator" id="refreshStatus">
+                    Automatic refresh enabled — every 10 seconds.
+                </span>
+
+                <button class="refresh-button" onclick="refreshPage()">
+                    Refresh Now
+                </button>
+            </div>
+
+            <div class="table-container">
+
+                <h3>Delivery Tracking</h3>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Assignment ID</th>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Delivery Agent</th>
+                            <th>Address</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                    {% for delivery in deliveries %}
+
+                        <tr>
+                            <td>{{ delivery.assignment_id }}</td>
+                            <td>{{ delivery.order_id }}</td>
+                            <td>{{ delivery.customer_name }}</td>
+                            <td>{{ delivery.agent_name }}</td>
+                            <td>{{ delivery.delivery_address }}</td>
+
+                            <td>
+                                <span class="status {{ delivery.order_status|lower|replace(' ', '-') }}">
+                                    {{ delivery.order_status }}
+                                </span>
+                            </td>
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+                            <td colspan="6" class="empty-message">
+                                No assigned deliveries available yet.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+                </table>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+    function refreshPage() {
+        window.location.reload();
+    }
+
+    // Refresh the monitoring page every 10 seconds.
+    setInterval(refreshPage, 10000);
+</script>
+
+</body>
+</html>

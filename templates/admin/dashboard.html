@@ -1,0 +1,219 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>E-Route | Admin Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">E</div>
+            <h2>E-ROUTE</h2>
+        </div>
+
+        <p class="sidebar-heading">MAIN MENU</p>
+
+        <nav>
+
+            <a href="{{ url_for('admin_dashboard') }}" class="active">
+                <span>▦</span>
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('admin_orders') }}">
+                <span>▤</span>
+                Manage Orders
+            </a>
+
+            <a href="{{ url_for('admin_monitor') }}">
+                <span>◉</span>
+                Monitor Deliveries
+            </a>
+
+            <a href="{{ url_for('admin_reports') }}">
+                <span>▥</span>
+                Reports
+            </a>
+
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="logout">
+            <span>↪</span>
+            Logout
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div>
+                <button class="menu-button" id="menuButton">☰</button>
+                <h2>Admin Dashboard</h2>
+            </div>
+
+            <div class="profile">
+
+                <span id="currentDate"></span>
+
+                <div class="profile-avatar">A</div>
+
+                <span id="adminName">{{ admin_name }}</span>
+
+            </div>
+
+        </header>
+
+
+        <!-- WELCOME -->
+        <section class="welcome-section">
+
+            <h1>Welcome back, {{ admin_name }}!</h1>
+
+            <p>
+                Here's what's happening with your delivery operations today.
+            </p>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <h3>Total Orders</h3>
+                <h2>{{ stats.total_orders }}</h2>
+                <p>All registered orders</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Pending Orders</h3>
+                <h2>{{ stats.pending_orders }}</h2>
+                <p>Orders waiting for delivery</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Delivered Orders</h3>
+                <h2>{{ stats.delivered_orders }}</h2>
+                <p>Successfully completed</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Active Deliveries</h3>
+                <h2>{{ stats.active_deliveries }}</h2>
+                <p>Currently in progress</p>
+            </div>
+
+        </section>
+
+
+        <!-- RECENT ORDERS -->
+        <section class="content-card">
+
+            <h3>Recent Orders</h3>
+
+            <div style="overflow-x: auto;">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Delivery Address</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for order in recent_orders %}
+
+                        <tr>
+
+                            <td>#{{ order.order_id }}</td>
+
+                            <td>{{ order.customer_name }}</td>
+
+                            <td>{{ order.delivery_address }}</td>
+
+                            <td>
+                                ₹{{ "%.2f"|format(order.order_amount or 0) }}
+                            </td>
+
+                            <td>
+
+                                {% if order.order_status == "Pending" %}
+                                    <span class="status pending">Pending</span>
+
+                                {% elif order.order_status == "In Progress" %}
+                                    <span class="status in-progress">In Progress</span>
+
+                                {% elif order.order_status == "Delivered" %}
+                                    <span class="status delivered">Delivered</span>
+
+                                {% elif order.order_status == "Cancelled" %}
+                                    <span class="status cancelled">Cancelled</span>
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5"
+                                style="text-align:center; padding:25px;">
+                                No orders available yet.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p style="margin-top:18px;">
+                <a href="{{ url_for('admin_orders') }}">
+                    View and manage all orders →
+                </a>
+            </p>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer style="text-align:center; padding:20px; color:#8795a8; font-size:12px;">
+            © 2026 E-Route | E-Commerce Delivery Route Optimization System
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+
+</body>
+</html>

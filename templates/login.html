@@ -1,0 +1,264 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>E-Route | Login</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <!-- Project CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <main class="login-container">
+
+        <!-- LEFT SIDE: BRANDING AND ILLUSTRATION -->
+        <section class="visual-panel">
+
+            <div class="brand">
+                <div class="brand-icon">E</div>
+                <span>E-ROUTE</span>
+            </div>
+
+            <div class="visual-content">
+
+                <div class="eyebrow">
+                    <span class="status-dot"></span>
+                    SMART DELIVERY MANAGEMENT
+                </div>
+
+                <h1>
+                    Every delivery.<br>
+                    <span>One smarter route.</span>
+                </h1>
+
+                <p class="intro">
+                    Optimize your delivery journeys, save travel time,
+                    and make every order count with E-Route.
+                </p>
+
+                <!-- DELIVERY ILLUSTRATION -->
+                <div class="illustration">
+
+                    <div class="map-grid"></div>
+
+                    <div class="route-line"></div>
+
+                    <div class="pin pin-one">
+                        <span>1</span>
+                    </div>
+
+                    <div class="pin pin-two">
+                        <span>2</span>
+                    </div>
+
+                    <div class="pin pin-three">
+                        <span>3</span>
+                    </div>
+
+                    <div class="warehouse">
+                        <div class="warehouse-roof"></div>
+
+                        <div class="warehouse-body">
+                            <div class="warehouse-door"></div>
+                            <div class="warehouse-window"></div>
+                        </div>
+                    </div>
+
+                    <div class="delivery-van">
+
+                        <div class="van-body">
+
+                            <div class="van-cabin">
+                                <div class="van-window"></div>
+                            </div>
+
+                            <div class="van-logo">E</div>
+
+                        </div>
+
+                        <div class="wheel wheel-left"></div>
+                        <div class="wheel wheel-right"></div>
+
+                    </div>
+
+                    <div class="illustration-label">
+                        <span class="label-dot"></span>
+                        Optimized delivery route
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="visual-footer">
+                <span>DSA Project · Delivery Route Optimization</span>
+                <span>© 2026 E-Route</span>
+            </div>
+
+        </section>
+
+
+        <!-- RIGHT SIDE: LOGIN FORM -->
+        <section class="form-panel">
+
+            <div class="mobile-brand">
+                <div class="brand-icon">E</div>
+                <span>E-ROUTE</span>
+            </div>
+
+            <div class="login-card">
+
+                <div class="welcome-text">
+                    <span class="welcome-tag">WELCOME BACK</span>
+
+                    <h2>Sign in to E-Route</h2>
+
+                    <p>
+                        Choose your account type and enter your details.
+                    </p>
+                </div>
+
+                <form id="loginForm">
+
+                    <!-- ROLE SELECTION -->
+                    <label class="field-label">Login as</label>
+
+                    <div class="role-selection">
+
+                        <label class="role-option selected" id="adminOption">
+
+                            <input type="radio"
+                                   name="role"
+                                   value="admin"
+                                   checked>
+
+                            <span class="role-icon">♙</span>
+                            <span class="role-name">Admin</span>
+
+                        </label>
+
+                        <label class="role-option" id="agentOption">
+
+                            <input type="radio"
+                                   name="role"
+                                   value="agent">
+
+                            <span class="role-icon">♧</span>
+                            <span class="role-name">Delivery Agent</span>
+
+                        </label>
+
+                    </div>
+
+
+                    <!-- USERNAME -->
+                    <div class="form-group">
+
+                        <label for="username">Username</label>
+
+                        <div class="input-wrapper">
+
+                            <span class="input-icon">✉</span>
+
+                            <input
+                                type="text"
+                                id="username"
+                                name="username"
+                                placeholder="Enter your username"
+                                autocomplete="username"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- PASSWORD -->
+                    <div class="form-group">
+
+                        <label for="password">Password</label>
+
+                        <div class="input-wrapper">
+
+                            <span class="input-icon">♙</span>
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="toggle-password"
+                                id="togglePassword"
+                                aria-label="Show password"
+                            >
+                                Show
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- MESSAGES -->
+                    <div id="errorMessage"
+                         class="message error-message"
+                         role="alert"></div>
+
+                    <div id="successMessage"
+                         class="message success-message"
+                         role="status"></div>
+
+
+                    <!-- LOGIN BUTTON -->
+                    <button type="submit" class="login-button">
+
+                        Sign In
+                        <span>→</span>
+
+                    </button>
+
+                </form>
+
+
+                <div class="security-note">
+                    <span>◆</span>
+                    Secure access to your delivery workspace
+                </div>
+
+            </div>
+
+
+            <div class="form-footer">
+                E-Route · Smart Delivery Route Optimization
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Project JavaScript -->
+    <script src="{{ url_for('static', filename='js/login.js') }}"></script>
+
+</body>
+</html>
